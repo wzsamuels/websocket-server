@@ -25,7 +25,10 @@ function heartbeat() {
 wss.on('connection', (ws, req) => {
     ws.isAlive = true;
     ws.on('pong', heartbeat);
-    const ip = req.socket.remoteAddress;
+    // The server only listens on localhost, so every connection comes through
+    // Nginx, which sets X-Real-IP to the visitor's address (resolved from
+    // Cloudflare's CF-Connecting-IP). Fall back to the socket address if absent.
+    const ip = req.headers['x-real-ip'] || req.socket.remoteAddress;
     console.log('New client connected to WebSocket Server: ', ip);
     const mudServer = new net.Socket();
     mudServer.connect(MUD_SERVER_PORT, MUD_SERVER_ADDRESS, () => {
